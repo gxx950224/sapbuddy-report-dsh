@@ -1,15 +1,15 @@
 # SAP 报表插件（@gxx-labs/sap-reports-dsh）
 
-> **已发布到 npm：[`@gxx-labs/sap-reports-dsh@0.0.1`](https://www.npmjs.com/package/@gxx-labs/sap-reports-dsh)。**源码：<https://github.com/gxx950224/sapbuddy-report-dsh>（本地开发目录包名为 `@local/sap-reports`）。
+> **已发布到 npm：[`@gxx-labs/sap-reports-dsh@0.0.2`](https://www.npmjs.com/package/@gxx-labs/sap-reports-dsh)。**源码：<https://github.com/gxx950224/sapbuddy-report-dsh>。
 
 DeepSeek Harness（DSH）插件：在左侧增加 **SAP 报表** 入口，经 SAP HTTPS 接口加载当前用户有权限的报表事务码，动态展示选择条件并查询 ALV 数据；同时向 Agent 提供 `sap_reports` 工具。插件本身不创建或修改任何 SAP 对象，也不自带 ABAP 代码。
 
 ## 安装
 
 ```sh
-dsh plugin --profile desktop add @gxx-labs/sap-reports-dsh@0.0.1
+dsh plugin --profile desktop add @gxx-labs/sap-reports-dsh@0.0.2
 # 或
-npm i @gxx-labs/sap-reports-dsh@0.0.1
+npm i @gxx-labs/sap-reports-dsh@0.0.2
 ```
 
 也可通过 Harness 插件管理器安装本地目录。包无第三方依赖、无安装脚本，使用 Harness 自带 React。
@@ -26,6 +26,10 @@ npm i @gxx-labs/sap-reports-dsh@0.0.1
 点击 **连接并加载报表** 后，首个目录请求即为连接校验，成功后才出现在 `status` 中。界面仅暴露 `intfid` 模式；旧的 `action` / `paths` 模式仍被服务接受，仅为兼容，已弃用。
 
 报表连接与其他插件（例如 SapBuddy 的 ABAP 开发连接）**完全独立**，互不读取、互不替代。
+
+## 查询结果
+
+表头为两行：第一行是 SAP 返回的 ALV 列标签（报表定义里的列标题，通常为中文），第二行是该列的 **ALV 字段名**（英文技术名，如 `BUKRS`、`HSL01`），等宽字体显示、可直接选中复制，便于和 DDIC / ABAP 代码、导出文件逐列对照。标签与字段名相同时第二行留空。两行表头都随滚动区域吸顶。
 
 ## Agent 工具 `sap_reports`
 
@@ -115,6 +119,11 @@ SAP 消息最长 1000 字符，会去除控制字符并脱敏密码与 Basic 凭
 - 工具参数、会话记录和浏览器存储中不包含密码；返回的 SAP 消息会脱敏。
 - 界面查询结果只在当前页面内存；CSV 仅在用户点击导出时下载（对可能被当作公式的值加前导单引号）。
 
+## 更新日志
+
+- **0.0.2** — 查询结果表头改为两行：第一行列标签，第二行显示该列的 **ALV 字段名**（英文技术名，如 `BUKRS`），等宽字体、可选中复制、随表头吸顶。同时把客户端模块 id 与包名对齐为 `@gxx-labs/sap-reports-dsh`（此前源码里写的是 `@local/sap-reports`，把文件直接拷进安装目录会因 id 不匹配报 `loaded without registering` 而加载失败）。
+- **0.0.1** — 首个发布版本：SAP 报表页面 + `sap_reports` 工具。
+
 ## 开发与验证
 
 ```sh
@@ -128,7 +137,7 @@ node --test test/*.test.js
 
 ## English summary
 
-**Published on npm as [`@gxx-labs/sap-reports-dsh@0.0.1`](https://www.npmjs.com/package/@gxx-labs/sap-reports-dsh).** Install: `dsh plugin --profile desktop add @gxx-labs/sap-reports-dsh@0.0.1`. Source: https://github.com/gxx950224/sapbuddy-report-dsh
+**Published on npm as [`@gxx-labs/sap-reports-dsh@0.0.2`](https://www.npmjs.com/package/@gxx-labs/sap-reports-dsh).** Install: `dsh plugin --profile desktop add @gxx-labs/sap-reports-dsh@0.0.2`. Source: https://github.com/gxx950224/sapbuddy-report-dsh
 
 A DeepSeek Harness plugin that adds an **SAP Reports** sidebar page and the `sap_reports` agent tool (`status`, `list`, `meta`, `run`) for browsing the user's authorized SAP report catalog, reading selection metadata and fetching ALV rows through the `intfid` interface (`AI_RPT_CATALOG` / `AI_RPT_META` / `AI_RPT_RUN`, configured as `INTFMD='SYN'`). Values are strings (`YYYYMMDD`, `HHMMSS`, leading zeros kept); `max_rows` defaults to 5000, max 10000; `truncated:true` means only the returned rows were seen.
 

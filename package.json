@@ -1,7 +1,6 @@
 {
-  "name": "@local/sap-reports",
-  "version": "1.1.0",
-  "private": true,
+  "name": "@gxx-labs/sap-reports-dsh",
+  "version": "0.0.2",
   "type": "module",
   "description": "Browse authorized SAP reports, fill selection screens, and inspect ALV results in DeepSeek Harness.",
   "exports": {
@@ -55,5 +54,8 @@
     "alv",
     "reports"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
 }

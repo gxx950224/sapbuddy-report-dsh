@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@local/sap-reports',
+  id: '@gxx-labs/sap-reports-dsh',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
@@ -109,6 +109,9 @@ window.__ModuleLoader__.load({
 .sap-reports .sr-modal-foot button{min-height:34px;padding:6px 18px}
 .sap-reports .sr-selection-field .sr-condition{grid-template-columns:110px 130px minmax(120px,1fr) minmax(120px,1fr) auto}
 .sap-reports .sr-modal-head .sr-icon-btn{min-height:30px;min-width:30px;padding:0 9px}
+/* 表头第二行：ALV 字段名（英文技术名），与列标签同一列对齐，随表头一起吸顶 */
+.sap-reports thead tr:first-child th{height:34px;padding:8px 14px;vertical-align:middle;border-bottom:0}
+.sap-reports .sr-field-row th{top:34px;height:24px;padding:2px 14px 8px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:11px;font-weight:400;line-height:1.2;letter-spacing:.02em;color:var(--dsw-alias-label-secondary);vertical-align:top;border-bottom:1px solid var(--dsw-alias-border-l1);user-select:text;cursor:text}
 `;
     function Icon({size = 22}) {
       return h('svg', {width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.6,'aria-hidden':true},
@@ -219,6 +222,11 @@ window.__ModuleLoader__.load({
           const extra = [];
           for (const row of result?.rows || []) for (const key of Object.keys(row)) if (!found.has(key.toLowerCase())) {found.add(key.toLowerCase());extra.push({field:key,label:key});}
           return [...fields,...extra];
+        }
+        function fieldName(field) {
+          // 标签就是字段名本身时不再重复显示第二行
+          const label = field.label || field.field;
+          return label.toLowerCase() === field.field.toLowerCase() ? '' : field.field;
         }
         function cell(row,key) {
           if (Object.prototype.hasOwnProperty.call(row,key)) return row[key];
@@ -373,7 +381,9 @@ window.__ModuleLoader__.load({
               : !rows.length ? h('p', { className: 'sr-muted' }, t('noRows'))
               : h('div', { className: 'sr-table-wrap', tabIndex: 0, 'aria-label': t('results') },
                   h('table', null,
-                    h('thead', null, h('tr', null, fields.map(field => h('th', { key: field.field, scope: 'col', title: field.field }, field.label || field.field)))),
+                    h('thead', null,
+                      h('tr', null, fields.map(field => h('th', { key: field.field, scope: 'col', title: field.field }, field.label || field.field))),
+                      h('tr', { className: 'sr-field-row' }, fields.map(field => h('th', { key: field.field, title: fieldName(field) ? `${field.label || field.field} · ${field.field}` : (field.label || field.field) }, fieldName(field))))),
                     h('tbody', null, rows.map((row, index) => h('tr', { key: index }, fields.map(field => h('td', { key: field.field, title: asText(cell(row, field.field)) }, asText(cell(row, field.field))))))))));
         }
         function Page() {
